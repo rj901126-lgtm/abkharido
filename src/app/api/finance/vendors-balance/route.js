@@ -126,25 +126,192 @@ export async function GET(req) {
 }
 
 /**
+ * Atomically reserve vendor walletCash, create an idempotent Processing Settlement,
+ * invoke Cashfree Payouts with a deterministic transferId, and finalize or refund safely.
+ */
+async function disburseSingleVendorEscrow({ vendor, payoutAmount, transferMode, remarks, actorId, idempotencyKey, actionLabel }) {
+  const bankAcc = vendor.payoutDetails?.bankAccount || vendor.bankDetails?.accountNumber;
+  const ifsc = vendor.payoutDetails?.ifsc || vendor.bankDetails?.ifsc;
+  const upi = vendor.payoutDetails?.upiId;
+
+  if (!((bankAcc && ifsc) || upi)) {
+    const err = new Error('Vendor has not configured a valid Bank Account (IFSC) or UPI ID in KYC settings');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const cleanIdempotencyKey = typeof idempotencyKey === 'string' && idempotencyKey.trim()
+    ? idempotencyKey.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40)
+    : null;
+
+  if (cleanIdempotencyKey) {
+    const existing = await Settlement.findOne({
+      vendorId: vendor._id,
+      type: 'WITHDRAWAL_PAYOUT',
+      transactionId: cleanIdempotencyKey
+    });
+    if (existing) {
+      return {
+        idempotentReplay: true,
+        settlement: existing,
+        remainingBalance: Number(vendor.walletCash) || 0,
+        destination: existing.payoutDestination
+      };
+    }
+  }
+
+  // 1. Atomic wallet reservation BEFORE touching any external payout rail
+  const reservedVendor = await User.findOneAndUpdate(
+    { _id: vendor._id, walletCash: { $gte: payoutAmount } },
+    { $inc: { walletCash: -payoutAmount } },
+    { new: true }
+  );
+
+  if (!reservedVendor) {
+    const err = new Error(`Insufficient cleared escrow balance for ${vendor.shopName || vendor.fullName}.`);
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const destinationLabel = upi || `${bankAcc} (${ifsc})`;
+  const validActorObjectId = mongoose.Types.ObjectId.isValid(actorId) ? actorId : undefined;
+  const settlementId = new mongoose.Types.ObjectId();
+  const transferId = cleanIdempotencyKey || `ESC_${String(settlementId)}`;
+
+  // 2. Persist Processing settlement ledger entry prior to network call
+  const settlement = await Settlement.create({
+    _id: settlementId,
+    vendorId: vendor._id,
+    amount: payoutAmount,
+    grossSale: payoutAmount,
+    netAmount: payoutAmount,
+    type: 'WITHDRAWAL_PAYOUT',
+    status: 'Processing',
+    payoutDestination: destinationLabel,
+    transactionId: transferId,
+    notes: `Escrow transfer ${transferId} initiated via Cashfree ${transferMode}; awaiting confirmation`,
+    settledBy: validActorObjectId
+  });
+
+  try {
+    const payoutResult = await executeEscrowPayout({
+      transferId,
+      amount: payoutAmount,
+      beneficiary: {
+        accountNumber: bankAcc,
+        ifsc,
+        upiId: upi,
+        accountHolderName: vendor.legalBusinessName || vendor.fullName
+      },
+      transferMode,
+      remarks: remarks || 'AbKharido RBI Escrow Direct Settlement'
+    });
+
+    if (payoutResult.status === 'SUCCESS' && payoutResult.utrNumber) {
+      settlement.status = 'Paid';
+      settlement.utrNumber = payoutResult.utrNumber;
+      settlement.notes = `Direct RBI Nodal Escrow Disbursement via Cashfree ${transferMode} (UTR: ${payoutResult.utrNumber})`;
+      await settlement.save();
+
+      await PayoutAuditLog.create({
+        action: actionLabel,
+        userId: vendor._id,
+        amount: payoutAmount,
+        settlementId: settlement._id,
+        performedBy: validActorObjectId,
+        details: {
+          actor: String(actorId || 'super_admin'),
+          transferId,
+          utr: payoutResult.utrNumber,
+          transferMode,
+          escrowPool: payoutResult.escrowBankReference,
+          destination: destinationLabel,
+          remainingBalance: reservedVendor.walletCash
+        }
+      });
+
+      return {
+        settlement,
+        payoutResult,
+        remainingBalance: reservedVendor.walletCash,
+        destination: destinationLabel
+      };
+    }
+
+    // Pending / ambiguous provider response: keep reservation intact for webhook/manual reconciliation
+    settlement.status = 'Processing';
+    settlement.notes = `Escrow transfer ${transferId} submitted via ${transferMode}; pending bank UTR reconciliation`;
+    await settlement.save();
+
+    await PayoutAuditLog.create({
+      action: 'PROCESSING',
+      userId: vendor._id,
+      amount: payoutAmount,
+      settlementId: settlement._id,
+      performedBy: validActorObjectId,
+      details: {
+        actor: String(actorId || 'super_admin'),
+        transferId,
+        referenceId: payoutResult.referenceId || null,
+        transferMode,
+        destination: destinationLabel,
+        remainingBalance: reservedVendor.walletCash,
+        reconciliationReason: payoutResult.reconciliationReason || 'Awaiting bank UTR confirmation'
+      }
+    });
+
+    return {
+      settlement,
+      payoutResult,
+      remainingBalance: reservedVendor.walletCash,
+      destination: destinationLabel
+    };
+  } catch (err) {
+    // Only refund walletCash when executeEscrowPayout guarantees no transfer was queued
+    if (err.safeToRefund === true) {
+      const refundedVendor = await User.findByIdAndUpdate(
+        vendor._id,
+        { $inc: { walletCash: payoutAmount } },
+        { new: true }
+      );
+      settlement.status = 'Failed';
+      settlement.notes = `Escrow payout aborted prior to bank dispatch (${err.message}); wallet balance restored`;
+      await settlement.save();
+
+      await PayoutAuditLog.create({
+        action: 'FAILED',
+        userId: vendor._id,
+        amount: payoutAmount,
+        settlementId: settlement._id,
+        performedBy: validActorObjectId,
+        details: {
+          actor: String(actorId || 'super_admin'),
+          transferId,
+          reason: err.message,
+          walletRefunded: true,
+          remainingBalance: refundedVendor?.walletCash
+        }
+      });
+    }
+    throw err;
+  }
+}
+
+/**
  * POST: Execute Direct Escrow Disbursement from RBI Nodal Account to Seller Bank
  * Adheres strictly to RBI Payment Aggregator & Payment Gateway Guidelines
  */
 export async function POST(req) {
-  let session;
   try {
     const auth = await getAuthenticatedUser(req);
     if (!auth || auth.user?.role !== 'super_admin') {
       return NextResponse.json({ error: 'Unauthorized: Super Admin access required for Escrow Release' }, { status: 401 });
     }
 
-    // Keep direct and batch disbursements disabled until each transfer has an
-    // atomic reservation, a stable provider idempotency key, and a reconciliation flow.
-    return NextResponse.json({
-      error: 'Automated escrow payouts are temporarily disabled pending provider-confirmed, idempotent settlement processing.'
-    }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
-
     const body = await req.json();
-    const { vendorId, amount, batchAll, transferMode = 'IMPS', remarks } = body;
+    const { vendorId, amount, batchAll, transferMode = 'IMPS', remarks, idempotencyKey: bodyIdemKey } = body;
+    const headerIdemKey = req.headers.get('x-idempotency-key');
+    const idempotencyKey = headerIdemKey || bodyIdemKey || null;
 
     await connectDB();
 
@@ -163,6 +330,7 @@ export async function POST(req) {
 
       const results = [];
       let totalDisbursed = 0;
+      let totalPending = 0;
 
       for (const vendor of eligibleVendors) {
         const payoutAmount = Number(vendor.walletCash);
@@ -182,70 +350,53 @@ export async function POST(req) {
           continue;
         }
 
-        // Execute Escrow Payout Instruction
-        const payoutResult = await executeEscrowPayout({
-          transferId: `BATCH_${Date.now()}_${String(vendor._id).slice(-4)}`,
-          amount: payoutAmount,
-          beneficiary: {
-            accountNumber: bankAcc,
-            ifsc,
-            upiId: upi,
-            accountHolderName: vendor.legalBusinessName || vendor.fullName
-          },
-          transferMode,
-          remarks: remarks || `AbKharido Batch Escrow Disbursement`
-        });
+        const vendorBatchKey = idempotencyKey ? `${idempotencyKey}_${String(vendor._id).slice(-6)}` : null;
 
-        // Atomically debit wallet to 0
-        await User.findByIdAndUpdate(vendor._id, { $set: { walletCash: 0 } });
-
-        // Record permanent settlement ledger entry
-        const settlement = await Settlement.create({
-          vendorId: vendor._id,
-          amount: payoutAmount,
-          grossSale: payoutAmount,
-          netAmount: payoutAmount,
-          type: 'WITHDRAWAL_PAYOUT',
-          status: 'Paid',
-          payoutDestination: upi || `${bankAcc} (${ifsc})`,
-          utrNumber: payoutResult.utrNumber,
-          transactionId: payoutResult.utrNumber,
-          notes: `Batch RBI Nodal Escrow Disbursement via Cashfree ${transferMode}`,
-          settledBy: auth.user._id
-        });
-
-        // Audit Trail
-        await PayoutAuditLog.create({
-          action: 'BATCH_ESCROW_RELEASED',
-          userId: vendor._id,
-          amount: payoutAmount,
-          settlementId: settlement._id,
-          performedBy: auth.user._id,
-          details: {
-            utr: payoutResult.utrNumber,
+        try {
+          const outcome = await disburseSingleVendorEscrow({
+            vendor,
+            payoutAmount,
             transferMode,
-            escrowPool: payoutResult.escrowBankReference,
-            destination: upi || `${bankAcc} (${ifsc})`
-          }
-        });
+            remarks: remarks || 'AbKharido Batch Escrow Disbursement',
+            actorId: auth.user._id,
+            idempotencyKey: vendorBatchKey,
+            actionLabel: 'BATCH_ESCROW_RELEASED'
+          });
 
-        totalDisbursed += payoutAmount;
-        results.push({
-          vendorId: vendor._id,
-          name: vendor.shopName || vendor.fullName,
-          amount: payoutAmount,
-          utrNumber: payoutResult.utrNumber,
-          status: 'SUCCESS'
-        });
+          const isPaid = outcome.settlement.status === 'Paid';
+          if (isPaid) totalDisbursed += payoutAmount;
+          else totalPending += payoutAmount;
+
+          results.push({
+            vendorId: vendor._id,
+            name: vendor.shopName || vendor.fullName,
+            amount: payoutAmount,
+            utrNumber: outcome.settlement.utrNumber || null,
+            transferId: outcome.settlement.transactionId,
+            status: isPaid ? 'SUCCESS' : 'PROCESSING'
+          });
+        } catch (vendorErr) {
+          results.push({
+            vendorId: vendor._id,
+            name: vendor.shopName || vendor.fullName,
+            amount: payoutAmount,
+            status: 'FAILED',
+            reason: vendorErr.message
+          });
+        }
       }
 
+      const paidCount = results.filter(r => r.status === 'SUCCESS').length;
+      const pendingCount = results.filter(r => r.status === 'PROCESSING').length;
+
       return NextResponse.json({
-        success: true,
-        message: `Successfully disbursed ₹${totalDisbursed.toLocaleString('en-IN')} directly from RBI Nodal Escrow across ${results.filter(r => r.status === 'SUCCESS').length} vendors!`,
+        success: paidCount > 0 || pendingCount > 0,
+        message: `Processed ${results.length} vendors: ₹${totalDisbursed.toLocaleString('en-IN')} settled (${paidCount} paid), ₹${totalPending.toLocaleString('en-IN')} queued for bank reconciliation (${pendingCount} processing).`,
         totalDisbursed,
+        totalPending,
         processedCount: results.length,
         results
-      });
+      }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
     // -------------------------------------------------------------
@@ -273,85 +424,48 @@ export async function POST(req) {
       }, { status: 400 });
     }
 
+    const outcome = await disburseSingleVendorEscrow({
+      vendor,
+      payoutAmount,
+      transferMode,
+      remarks: remarks || 'AbKharido RBI Escrow Direct Settlement',
+      actorId: auth.user._id,
+      idempotencyKey,
+      actionLabel: 'ADMIN_ESCROW_RELEASED'
+    });
+
+    const isPaid = outcome.settlement.status === 'Paid';
     const bankAcc = vendor.payoutDetails?.bankAccount || vendor.bankDetails?.accountNumber;
     const ifsc = vendor.payoutDetails?.ifsc || vendor.bankDetails?.ifsc;
     const upi = vendor.payoutDetails?.upiId;
 
-    if (!((bankAcc && ifsc) || upi)) {
-      return NextResponse.json({ error: 'Vendor has not configured a valid Bank Account (IFSC) or UPI ID in KYC settings' }, { status: 400 });
-    }
-
-    // Direct Escrow API call
-    const payoutResult = await executeEscrowPayout({
-      transferId: `ESC_${Date.now()}_${String(vendor._id).slice(-4)}`,
-      amount: payoutAmount,
-      beneficiary: {
-        accountNumber: bankAcc,
-        ifsc,
-        upiId: upi,
-        accountHolderName: vendor.legalBusinessName || vendor.fullName
-      },
-      transferMode,
-      remarks: remarks || `AbKharido RBI Escrow Direct Settlement`
-    });
-
-    // Debit vendor's cleared balance
-    const updatedVendor = await User.findByIdAndUpdate(
-      vendor._id,
-      { $inc: { walletCash: -payoutAmount } },
-      { new: true }
-    );
-
-    // Create immutable Settlement record
-    const settlement = await Settlement.create({
-      vendorId: vendor._id,
-      amount: payoutAmount,
-      grossSale: payoutAmount,
-      netAmount: payoutAmount,
-      type: 'WITHDRAWAL_PAYOUT',
-      status: 'Paid',
-      payoutDestination: upi || `${bankAcc} (${ifsc})`,
-      utrNumber: payoutResult.utrNumber,
-      transactionId: payoutResult.utrNumber,
-      notes: `Direct RBI Nodal Escrow Disbursement via Cashfree ${transferMode} to ${vendor.shopName || vendor.fullName}`,
-      settledBy: auth.user._id
-    });
-
-    // Audit log
-    await PayoutAuditLog.create({
-      action: 'ADMIN_ESCROW_RELEASED',
-      userId: vendor._id,
-      amount: payoutAmount,
-      settlementId: settlement._id,
-      performedBy: auth.user._id,
-      details: {
-        utr: payoutResult.utrNumber,
-        transferMode,
-        escrowPool: payoutResult.escrowBankReference,
-        destination: upi || `${bankAcc} (${ifsc})`,
-        remainingBalance: updatedVendor.walletCash
-      }
-    });
-
     return NextResponse.json({
       success: true,
-      message: `Direct Escrow Settlement of ₹${payoutAmount.toLocaleString('en-IN')} successfully disbursed to ${vendor.shopName || vendor.fullName}! Bank UTR: ${payoutResult.utrNumber}`,
+      idempotentReplay: Boolean(outcome.idempotentReplay),
+      message: isPaid
+        ? `Direct Escrow Settlement of ₹${payoutAmount.toLocaleString('en-IN')} disbursed to ${vendor.shopName || vendor.fullName}! Bank UTR: ${outcome.settlement.utrNumber}`
+        : `Escrow Settlement of ₹${payoutAmount.toLocaleString('en-IN')} reserved & submitted (Ref: ${outcome.settlement.transactionId}). Pending bank UTR confirmation.`,
       payout: {
-        settlementId: settlement._id,
+        settlementId: outcome.settlement._id,
         vendorId: vendor._id,
         vendorName: vendor.shopName || vendor.fullName,
         amount: payoutAmount,
-        utrNumber: payoutResult.utrNumber,
+        status: outcome.settlement.status,
+        utrNumber: outcome.settlement.utrNumber || null,
+        transferId: outcome.settlement.transactionId,
         transferMode,
-        escrowSource: payoutResult.escrowBankReference,
+        escrowSource: outcome.payoutResult?.escrowBankReference || 'RBI-REGULATED-NODAL-ESCROW-CASHFREE',
         destination: upi || `A/C ending in ${String(bankAcc).slice(-4)} (${ifsc})`,
-        settledAt: payoutResult.settledAt,
-        remainingBalance: updatedVendor.walletCash
+        settledAt: outcome.payoutResult?.settledAt || null,
+        remainingBalance: outcome.remainingBalance
       }
-    });
+    }, { status: isPaid ? 200 : 202, headers: { 'Cache-Control': 'no-store' } });
 
   } catch (error) {
     console.error('[Admin Finance Escrow Settlement POST Error]:', error);
-    return NextResponse.json({ error: error.message || 'Failed to process escrow settlement disbursement' }, { status: 500 });
+    return NextResponse.json(
+      { error: error.message || 'Failed to process escrow settlement disbursement' },
+      { status: error.statusCode || 500, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }

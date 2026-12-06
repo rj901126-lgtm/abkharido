@@ -1,9 +1,14 @@
+import 'dotenv/config';
 import { randomBytes } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 
-// The CI-only admin flow gets an ephemeral PIN instead of a committed fallback.
+// The CI-only admin and session flows get ephemeral secrets instead of committed fallbacks.
 if (process.env.CI && !process.env.ADMIN_SECURE_PIN) {
   process.env.ADMIN_SECURE_PIN = randomBytes(32).toString('hex');
+}
+if (process.env.CI && !process.env.NEXTAUTH_SECRET) {
+  process.env.NEXTAUTH_SECRET = randomBytes(32).toString('hex');
+  process.env.JWT_SECRET = process.env.NEXTAUTH_SECRET;
 }
 
 /**
@@ -11,6 +16,7 @@ if (process.env.CI && !process.env.ADMIN_SECURE_PIN) {
  */
 export default defineConfig({
   testDir: './tests',
+  testMatch: '**/*.spec.js',
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */

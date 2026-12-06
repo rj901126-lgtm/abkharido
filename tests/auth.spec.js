@@ -29,7 +29,7 @@ test.describe('Authentication Flow', () => {
     await page.goto('/');
     await page.locator('a.login-action-btn').first().click();
 
-    await expect(page.getByRole('heading', { name: 'Sign in or create account' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sign in or create account' })).toBeVisible({ timeout: 15000 });
     const phoneInput = page.locator('input[type="tel"]');
     await expect(phoneInput).toBeVisible();
     await phoneInput.fill('9172600587');

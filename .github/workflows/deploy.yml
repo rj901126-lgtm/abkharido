@@ -39,8 +39,9 @@ jobs:
               exit 1
             fi
 
-            if [ -z "$(read_env ADMIN_SECURE_PIN)" ]; then
-              echo "Deployment stopped: configure ADMIN_SECURE_PIN."
+            admin_pin="$(read_env ADMIN_SECURE_PIN)"
+            if [ -z "$admin_pin" ] || [ "$admin_pin" = "2026" ]; then
+              echo "Deployment stopped: configure a strong non-default ADMIN_SECURE_PIN."
               exit 1
             fi
 
