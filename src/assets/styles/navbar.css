@@ -81,6 +81,13 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 1300px) {
+  .navbar-top-left .top-strip-divider:nth-child(4),
+  .navbar-top-left .top-benefit-item:nth-child(5) {
+    display: none;
+  }
+}
+
 .top-link {
   color: #cbd5e1;
   text-decoration: none;
@@ -150,15 +157,19 @@
 
 /* Brand Logo */
 .logo-container {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   text-decoration: none;
   flex-shrink: 0;
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
 }
 
 .logo-container:hover {
-  transform: scale(1.02);
+  transform: translateY(-1px);
+}
+
+.logo-container:hover .brand-logo-icon-wrap svg {
+  filter: drop-shadow(0 5px 12px rgba(37, 99, 235, 0.34)) !important;
 }
 
 .brand-logo-image,
@@ -180,8 +191,9 @@ img.logo-text {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #f8fafc;
-  border: 1.5px solid #e2e8f0;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1.5px solid #dbeafe;
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
@@ -190,8 +202,8 @@ img.logo-text {
 
 .delivery-location-icon-btn:hover {
   background: #eff6ff;
-  border-color: #bfdbfe;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+  border-color: #93c5fd;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.16);
   transform: translateY(-1px);
 }
 
@@ -203,14 +215,14 @@ img.logo-text {
 
 .location-pulse-dot {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 5px;
+  right: 5px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #10b981;
   border: 1.5px solid #ffffff;
-  box-shadow: 0 0 4px rgba(16, 185, 129, 0.6);
+  box-shadow: 0 0 5px rgba(16, 185, 129, 0.65);
 }
 
 /* Category Mega-Menu Trigger */
@@ -741,6 +753,31 @@ img.logo-text {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.dropdown-avatar-circle {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #fbbf24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.dropdown-user-title {
+  color: #ffffff;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.dropdown-user-sub {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11.5px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
 .dropdown-item {
   display: flex;
   align-items: center;
@@ -766,6 +803,21 @@ img.logo-text {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.dropdown-icon-box.blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.dropdown-icon-box.purple {
+  background: #faf5ff;
+  color: #9333ea;
+}
+
+.dropdown-icon-box.green {
+  background: #ecfdf5;
+  color: #059669;
 }
 
 .dropdown-icon-box.amber {
@@ -826,6 +878,24 @@ img.logo-text {
     min-width: 0 !important;
   }
 
+  .navbar-header .brand-logo-root {
+    gap: 7px !important;
+  }
+
+  .navbar-header .brand-logo-icon-wrap {
+    width: 33px !important;
+    height: 33px !important;
+  }
+
+  .navbar-header .brand-wordmark-row {
+    font-size: 19.5px !important;
+  }
+
+  .navbar-header .brand-logo-swoosh {
+    width: 98px !important;
+    height: 8.5px !important;
+  }
+
   .brand-logo-image,
   img.logo-text {
     height: 28px !important;
@@ -837,9 +907,9 @@ img.logo-text {
   }
 
   .delivery-location-icon-btn {
-    width: 34px !important;
-    height: 34px !important;
-    border-radius: 9px !important;
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 10px !important;
   }
 
   .location-pulse-dot {
@@ -935,6 +1005,22 @@ img.logo-text {
   .search-submit-btn {
     padding: 0 10px !important;
     height: 34px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .navbar-header .brand-logo-icon-wrap {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .navbar-header .brand-wordmark-row {
+    font-size: 18px !important;
+  }
+
+  .navbar-header .brand-logo-swoosh {
+    width: 90px !important;
+    height: 7.5px !important;
   }
 }
 

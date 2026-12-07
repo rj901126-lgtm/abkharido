@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight, ShieldCheck, Lock, Zap } from 'lucide-react';
 import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
 import { signIn } from 'next-auth/react';
 import { auth as firebaseAuth } from '../firebase';
+import { BrandIcon } from '../components/BrandLogo';
 
 const Login = ({ onNavigate, callbackUrl }) => {
   const { currentUser, showToast } = useApp();
@@ -572,21 +573,7 @@ const Login = ({ onNavigate, callbackUrl }) => {
           <>
             {/* Signature Luxury Header Banner (Matches Header Login Badge Menu) */}
             <div className="dropdown-header-banner" style={{ padding: '18px', borderRadius: '16px', marginBottom: '10px' }}>
-              <div style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '13px',
-                background: '#ffffff',
-                border: '2px solid rgba(255,255,255,0.4)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '6px',
-                flexShrink: 0,
-                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)'
-              }}>
-                <img src="/login-icon.png?v=1" alt="AbKharido" width="32" height="32" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-              </div>
+              <BrandIcon size={44} />
 
               <div style={{ flex: 1 }}>
                 <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', color: '#ffffff', margin: '0 0 3px 0', letterSpacing: '-0.2px' }}>
