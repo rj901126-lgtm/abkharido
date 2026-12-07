@@ -1,23 +1,26 @@
-/* Floating Island Bottom Navigation Bar */
+/* Apple iOS × Zepto Liquid-Glass Floating Bottom Navigation Dock */
 
 .bottom-nav-island {
   position: fixed;
-  bottom: calc(14px + env(safe-area-inset-bottom));
+  bottom: calc(12px + env(safe-area-inset-bottom));
   left: 14px;
   right: 14px;
   height: 64px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: saturate(190%) blur(28px);
+  -webkit-backdrop-filter: saturate(190%) blur(28px);
   display: flex;
   justify-content: space-around;
   align-items: center;
-  border-radius: 99px;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  box-shadow: 0 14px 34px -4px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.04);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 18px 42px -8px rgba(15, 23, 42, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   z-index: 2000;
-  padding: 0 6px;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0 8px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bottom-nav-item {
@@ -31,11 +34,12 @@
   font-size: 10.5px;
   font-family: 'Outfit', sans-serif;
   font-weight: 600;
+  letter-spacing: -0.01em;
   flex: 1;
   height: 100%;
   gap: 2px;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   -webkit-tap-highlight-color: transparent;
 }
@@ -49,32 +53,32 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  width: 42px;
   height: 28px;
-  border-radius: 16px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 999px;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .center-cart-icon {
-  width: 50px;
+  width: 52px;
   height: 38px;
-  background: linear-gradient(135deg, #090d16 0%, #1e1b4b 100%);
-  border-radius: 20px;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border-radius: 999px;
+  box-shadow: 0 8px 20px -2px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   transform: translateY(-5px);
-  border: 1px solid rgba(251, 191, 36, 0.3);
+  border: none;
 }
 
 .floating-cart-badge {
   position: absolute;
-  top: -4px;
+  top: -5px;
   right: -4px;
   background: #ef4444;
   color: white;
   font-size: 10px;
   font-weight: 900;
   padding: 1px 6px;
-  border-radius: 12px;
+  border-radius: 999px;
   border: 2px solid #ffffff;
   box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
 }
@@ -95,18 +99,18 @@
 }
 
 .bottom-nav-item.active {
-  color: #0f172a;
+  color: #2563eb;
   font-weight: 800;
 }
 
 .bottom-nav-item.active .nav-icon-wrapper:not(.center-cart-icon) {
-  background: #f1f5f9;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+  background: #eff6ff;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.14);
 }
 
 .bottom-nav-item.active .lucide {
   stroke-width: 2.5px;
-  color: #0f172a;
+  color: #2563eb;
 }
 
 /* Hide bottom nav island on desktop screens above 768px */
@@ -122,7 +126,7 @@
     left: 8px !important;
     right: 8px !important;
     height: 60px !important;
-    padding: 0 2px !important;
+    padding: 0 4px !important;
   }
   .bottom-nav-item {
     font-size: 9.5px !important;
@@ -132,8 +136,7 @@
     height: 26px !important;
   }
   .center-cart-icon {
-    width: 44px !important;
+    width: 46px !important;
     height: 34px !important;
   }
 }
-

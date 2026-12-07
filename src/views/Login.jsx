@@ -369,22 +369,22 @@ const Login = ({ onNavigate, callbackUrl }) => {
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 28px 16px 64px;
-          background: radial-gradient(circle at 50% 0%, #eff6ff 0%, #f8fafc 55%, #f8fafc 100%);
+          padding: 32px 16px 72px;
+          background: radial-gradient(circle at 50% 0%, #eff6ff 0%, #f5f7fb 58%, #f5f7fb 100%);
           box-sizing: border-box;
         }
         .auth-clean-card {
           width: 100%;
-          max-width: 420px;
+          max-width: 428px;
           background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 24px;
-          padding: 12px;
-          box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.04);
+          border: 1px solid rgba(15, 23, 42, 0.065);
+          border-radius: 28px;
+          padding: 24px 22px 20px;
+          box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.11), 0 4px 12px rgba(15, 23, 42, 0.03);
           box-sizing: border-box;
         }
         .auth-card-inner {
-          padding: 18px 16px 14px;
+          padding: 14px 4px 4px;
         }
         @media (max-width: 480px) {
           .auth-clean-shell {
@@ -392,30 +392,32 @@ const Login = ({ onNavigate, callbackUrl }) => {
             align-items: flex-start;
           }
           .auth-clean-card {
-            padding: 10px;
-            border-radius: 20px;
+            padding: 20px 16px 16px;
+            border-radius: 24px;
           }
           .auth-card-inner {
-            padding: 14px 12px 10px;
+            padding: 12px 2px 2px;
           }
         }
         .auth-phone-box {
           display: flex;
           align-items: center;
-          height: 50px;
-          border-radius: 12px;
-          border: 1.5px solid #cbd5e1;
-          background: #ffffff;
-          transition: all 0.2s ease;
+          height: 52px;
+          border-radius: 14px;
+          border: 1px solid rgba(15, 23, 42, 0.11);
+          background: #f8fafc;
+          transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
           position: relative;
         }
         .auth-phone-box:focus-within {
+          background: #ffffff;
           border-color: #2563eb;
-          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.11);
         }
         .auth-phone-box.valid {
+          background: #ffffff;
           border-color: #10b981;
-          box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+          box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.10);
         }
         .auth-otp-grid {
           display: grid;
@@ -425,51 +427,52 @@ const Login = ({ onNavigate, callbackUrl }) => {
         }
         .auth-otp-input {
           width: 100%;
-          height: 48px;
-          border-radius: 12px;
-          border: 1.5px solid #cbd5e1;
+          height: 52px;
+          border-radius: 14px;
+          border: 1px solid rgba(15, 23, 42, 0.11);
           background: #f8fafc;
           text-align: center;
           font-family: 'Outfit', monospace;
-          font-size: 19px;
+          font-size: 20px;
           font-weight: 800;
-          color: #0f172a;
+          color: #090d16;
           outline: none;
-          transition: all 0.18s ease;
+          transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
           box-sizing: border-box;
         }
         .auth-otp-input:focus {
           background: #ffffff;
           border-color: #2563eb;
-          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.11);
           transform: translateY(-1px);
         }
         .auth-primary-btn {
           width: 100%;
-          height: 48px;
-          border-radius: 12px;
+          height: 50px;
+          border-radius: 14px;
           border: none;
-          background: #0f172a;
+          background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
           color: #ffffff;
           font-family: 'Outfit', sans-serif;
-          font-size: 14.5px;
+          font-size: 15px;
           font-weight: 800;
-          letter-spacing: 0.2px;
+          letter-spacing: -0.01em;
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 6px;
           cursor: pointer;
-          transition: all 0.2s ease;
+          box-shadow: 0 8px 22px -4px rgba(37, 99, 235, 0.36);
+          transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .auth-primary-btn:hover:not(:disabled) {
-          background: #1e293b;
-          transform: translateY(-1px);
-          box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+          transform: translateY(-1.5px);
+          box-shadow: 0 12px 26px -4px rgba(37, 99, 235, 0.44);
         }
         .auth-primary-btn:disabled {
-          background: #e2e8f0;
+          background: #f1f5f9;
           color: #94a3b8;
+          box-shadow: none;
           cursor: not-allowed;
         }
       `}</style>
@@ -478,17 +481,17 @@ const Login = ({ onNavigate, callbackUrl }) => {
       <div className="auth-clean-card">
         {showOtpScreen ? (
           <>
-            {/* Signature Luxury Header Banner (Matches Header Login Badge Menu) */}
-            <div className="dropdown-header-banner" style={{ padding: '18px', borderRadius: '16px', marginBottom: '4px' }}>
-              <div className="dropdown-avatar-circle" style={{ width: '42px', height: '42px' }}>
-                <Lock size={20} strokeWidth={2.4} />
+            {/* Apple-Clean OTP Header */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '4px 4px 14px', borderBottom: '1px solid rgba(15, 23, 42, 0.06)', marginBottom: '10px' }}>
+              <div style={{ width: '46px', height: '46px', borderRadius: '14px', background: '#eff6ff', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Lock size={21} strokeWidth={2.3} />
               </div>
               <div style={{ flex: 1 }}>
-                <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '17px', fontWeight: '800', color: '#ffffff', margin: 0, letterSpacing: '-0.2px' }}>
+                <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '20px', fontWeight: '800', color: '#090d16', margin: 0, letterSpacing: '-0.025em' }}>
                   Verify with OTP
                 </h1>
-                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.8)', margin: '2px 0 0', lineHeight: 1.4 }}>
-                  6-digit code sent to <strong style={{ color: '#fbbf24', fontWeight: '800' }}>+91 {phone}</strong>
+                <p style={{ fontSize: '12.5px', color: '#64748b', margin: '3px 0 0', lineHeight: 1.4 }}>
+                  6-digit code sent to <strong style={{ color: '#090d16', fontWeight: '800' }}>+91 {phone}</strong>
                 </p>
               </div>
             </div>
@@ -570,29 +573,28 @@ const Login = ({ onNavigate, callbackUrl }) => {
           </>
         ) : (
           <>
-            {/* Signature Luxury Header Banner (Matches Header Login Badge Menu) */}
-            <div className="dropdown-header-banner" style={{ padding: '18px', borderRadius: '16px', marginBottom: '10px' }}>
+            {/* Apple-Clean Sign-In Header */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '4px 4px 16px', borderBottom: '1px solid rgba(15, 23, 42, 0.06)', marginBottom: '14px' }}>
               <div style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '13px',
-                background: '#ffffff',
-                border: '2px solid rgba(255,255,255,0.4)',
+                width: '48px',
+                height: '48px',
+                borderRadius: '15px',
+                background: '#f8fafc',
+                border: '1px solid rgba(15, 23, 42, 0.07)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '6px',
-                flexShrink: 0,
-                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)'
+                padding: '7px',
+                flexShrink: 0
               }}>
                 <img src="/login-icon.png?v=1" alt="AbKharido" width="32" height="32" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
               </div>
 
               <div style={{ flex: 1 }}>
-                <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '18px', fontWeight: '800', color: '#ffffff', margin: '0 0 3px 0', letterSpacing: '-0.2px' }}>
+                <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '20px', fontWeight: '800', color: '#090d16', margin: '0 0 3px 0', letterSpacing: '-0.025em' }}>
                   Sign in or create account
                 </h1>
-                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.8)', margin: 0 }}>
+                <p style={{ fontSize: '12.5px', color: '#64748b', margin: 0 }}>
                   Enter your 10-digit mobile number for instant OTP
                 </p>
               </div>

@@ -67,38 +67,39 @@ const CartDrawer = ({ isOpen, onClose, onNavigate }) => {
         display: 'flex',
         flexDirection: 'column'
       }}>
-        {/* Signature Luxury Gradient Header Banner (Matches Header Login Badge Menu) */}
+        {/* Apple × Zepto Frosted Header Banner */}
         <div style={{
           padding: '18px 20px',
-          background: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 60%, #2563eb 100%)',
-          color: '#ffffff',
+          background: 'rgba(255, 255, 255, 0.94)',
+          backdropFilter: 'saturate(180%) blur(20px)',
+          WebkitBackdropFilter: 'saturate(180%) blur(20px)',
+          color: '#090d16',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '12px',
-          borderBottom: '1px solid rgba(255,255,255,0.12)'
+          borderBottom: '1px solid rgba(15, 23, 42, 0.07)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '40px',
               height: '40px',
-              borderRadius: '50%',
-              background: '#fbbf24',
-              color: '#1e1b4b',
+              borderRadius: '13px',
+              background: '#eff6ff',
+              color: '#2563eb',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 4px 12px rgba(251, 191, 36, 0.35)',
               flexShrink: 0
             }}>
-              <ShoppingBag size={20} strokeWidth={2.4} />
+              <ShoppingBag size={20} strokeWidth={2.3} />
             </div>
             <div>
-              <h2 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#ffffff', letterSpacing: '-0.2px', lineHeight: 1.2 }}>
-                Your Cart ({cartCount})
+              <h2 style={{ margin: 0, fontSize: '16.5px', fontWeight: '800', color: '#090d16', letterSpacing: '-0.025em', lineHeight: 1.2 }}>
+                Shopping Bag ({cartCount})
               </h2>
-              <div style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.78)', fontWeight: '500', marginTop: '2px' }}>
-                100% Genuine • Express Dispatch
+              <div style={{ fontSize: '11.5px', color: '#64748b', fontWeight: '600', marginTop: '2px' }}>
+                100% Genuine • Verified Dispatch
               </div>
             </div>
           </div>
@@ -106,8 +107,8 @@ const CartDrawer = ({ isOpen, onClose, onNavigate }) => {
             onClick={onClose}
             aria-label="Close cart drawer"
             style={{
-              background: 'rgba(255,255,255,0.14)',
-              border: '1px solid rgba(255,255,255,0.22)',
+              background: '#f1f5f9',
+              border: '1px solid rgba(15, 23, 42, 0.06)',
               cursor: 'pointer',
               width: '34px',
               height: '34px',
@@ -115,11 +116,11 @@ const CartDrawer = ({ isOpen, onClose, onNavigate }) => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#ffffff',
+              color: '#475569',
               transition: 'all 0.2s ease'
             }}
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
@@ -303,23 +304,24 @@ const CartDrawer = ({ isOpen, onClose, onNavigate }) => {
               onClick={handleCheckoutClick}
               style={{
                 width: '100%',
-                padding: '14px 20px',
+                padding: '15px 20px',
                 fontSize: '14.5px',
                 fontWeight: '800',
+                letterSpacing: '-0.01em',
                 borderRadius: '14px',
-                background: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 65%, #2563eb 100%)',
+                background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
                 color: '#ffffff',
-                border: '1px solid rgba(255,255,255,0.2)',
-                boxShadow: '0 8px 24px rgba(30, 58, 138, 0.28)',
+                border: 'none',
+                boxShadow: '0 8px 24px -4px rgba(37, 99, 235, 0.36)',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                transition: 'all 0.2s'
+                transition: 'all 0.22s cubic-bezier(0.22, 1, 0.36, 1)'
               }}
             >
-              PROCEED TO CHECKOUT <ArrowRight size={18} color="#fbbf24" />
+              Proceed to Checkout <ArrowRight size={17} color="#ffffff" />
             </button>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '11.5px', color: '#059669', fontWeight: '800', marginTop: '10px' }}>
               <ShieldCheck size={14} /> <span>100% Cashfree Escrow Protected</span>

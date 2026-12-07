@@ -44,12 +44,12 @@ const BottomNavigation = ({ activePage, onNavigate }) => {
         onClick={() => onNavigate('cart')}
       >
         <div className="nav-icon-wrapper center-cart-icon">
-          <ShoppingBag size={22} color="white" />
+          <ShoppingBag size={20} color="white" strokeWidth={2.3} />
           {totalCartItems > 0 && (
             <span className="floating-cart-badge">{totalCartItems}</span>
           )}
         </div>
-        <span style={{ fontWeight: '900', color: '#f59e0b' }}>Cart</span>
+        <span style={{ fontWeight: '800', color: '#1d4ed8' }}>Bag</span>
       </button>
 
       <button 

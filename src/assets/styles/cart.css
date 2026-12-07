@@ -29,19 +29,20 @@
 /* ── Cart Item Card ── */
 .cart-item-card {
   background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.065);
+  border-radius: 22px;
+  padding: 18px;
   display: flex;
   gap: 16px;
   position: relative;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cart-item-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.06);
+  border-color: rgba(37, 99, 235, 0.22);
+  transform: translateY(-1.5px);
+  box-shadow: var(--shadow-md);
 }
 
 .cart-item-image {
@@ -209,19 +210,19 @@
    Clean White Price Summary Card
    ══════════════════════════════════════════════════════════ */
 .price-details-card {
-  width: 360px;
+  width: 368px;
   max-width: 100%;
   background-color: #ffffff;
-  border-radius: 18px;
-  padding: 20px;
+  border-radius: 24px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   align-self: flex-start;
   position: sticky;
   top: 90px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow-bento);
+  border: 1px solid rgba(15, 23, 42, 0.065);
   box-sizing: border-box;
 }
 
@@ -297,22 +298,23 @@
 }
 
 .premium-checkout-btn {
-  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: 0 8px 22px -4px rgba(37, 99, 235, 0.38);
   color: #ffffff;
   border: none;
   width: 100%;
-  padding: 14px;
-  border-radius: 12px;
+  padding: 15px;
+  border-radius: 14px;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
   font-family: 'Outfit', sans-serif;
-  transition: all 0.2s ease;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .premium-checkout-btn:hover {
@@ -347,11 +349,13 @@
   margin: 0;
   z-index: 1999;
   padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
-  background: #ffffff;
-  border-top: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.09);
 }
 
 .mobile-cart-price-info {

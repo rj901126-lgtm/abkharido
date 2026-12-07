@@ -286,7 +286,7 @@ const Home = ({ onNavigate, onNavigateProduct, onSelectCategory, promotions, ini
         <div style={{ position: 'relative', margin: '0 12px' }}>
           <section 
             className="hero-carousel"
-            style={{ margin: 0, borderRadius: '20px' }}
+            style={{ margin: 0, borderRadius: '28px' }}
             onMouseEnter={() => setIsCarouselPaused(true)}
             onMouseLeave={() => setIsCarouselPaused(false)}
             onTouchStart={handleTouchStart}
@@ -447,30 +447,30 @@ const Home = ({ onNavigate, onNavigateProduct, onSelectCategory, promotions, ini
         </div>
       )}
 
-      {/* ── 2. 4-Pillar Trust Signals USP Bar (Instant Reassurance) ── */}
+      {/* ── 2. 4-Pillar Trust Signals USP Bar (Apple Bento Reassurance Strip) ── */}
       <div className="home-trust-grid" style={{ margin: '4px 12px 6px' }}>
         {[
-          { icon: <Truck size={18} color="#0284c7" />, title: "1P Direct & Verified 3P", sub: "Official warehouse & KYC sellers", bg: "linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)", border: "#e0f2fe" },
-          { icon: <ShieldCheck size={18} color="#059669" />, title: "100% Escrow Checkout", sub: "Funds protected till delivery", bg: "linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%)", border: "#d1fae5" },
-          { icon: <CheckCircle2 size={18} color="var(--brand-accent)" />, title: "Instant Refund & ARN", sub: "1-Click cancel & 7-day returns", bg: "linear-gradient(135deg, #ffffff 0%, #eff6ff 100%)", border: "#dbeafe" },
-          { icon: <Award size={18} color="#d97706" />, title: "Doorstep PIN & COD", sub: "OTP verified handover up to ₹15k", bg: "linear-gradient(135deg, #ffffff 0%, #fffbeb 100%)", border: "#fef3c7" },
+          { icon: <Truck size={18} color="#2563eb" />, title: "1P Direct & Verified 3P", sub: "Official warehouse & KYC sellers", tint: "#eff6ff" },
+          { icon: <ShieldCheck size={18} color="#059669" />, title: "100% Escrow Checkout", sub: "Funds protected till delivery", tint: "#ecfdf5" },
+          { icon: <CheckCircle2 size={18} color="#2563eb" />, title: "Instant Refund & ARN", sub: "1-Click cancel & 7-day returns", tint: "#eff6ff" },
+          { icon: <Award size={18} color="#d97706" />, title: "Doorstep PIN & COD", sub: "OTP verified handover up to ₹15k", tint: "#fffbeb" },
         ].map((item, idx) => (
           <div key={idx} style={{
-            background: item.bg, 
-            border: `1px solid ${item.border}`, 
-            borderRadius: '14px', 
-            padding: '10px 14px', 
+            background: '#ffffff', 
+            border: '1px solid rgba(15, 23, 42, 0.065)', 
+            borderRadius: '18px', 
+            padding: '12px 15px', 
             display: 'flex', 
             alignItems: 'center', 
-            gap: '10px',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
+            gap: '12px',
+            boxShadow: 'var(--shadow-sm)'
           }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: 'white', border: `1px solid ${item.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 2px 4px rgba(0,0,0,0.03)' }}>
+            <div style={{ width: '38px', height: '38px', borderRadius: '12px', backgroundColor: item.tint, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               {item.icon}
             </div>
             <div>
-              <h4 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '12.5px', fontWeight: '800', color: '#090d16', margin: '0 0 1px 0' }}>{item.title}</h4>
-              <p style={{ fontSize: '10.5px', color: '#64748b', margin: 0, fontWeight: '600' }}>{item.sub}</p>
+              <h4 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '13px', fontWeight: '800', color: '#090d16', margin: '0 0 2px 0', letterSpacing: '-0.02em' }}>{item.title}</h4>
+              <p style={{ fontSize: '11px', color: '#64748b', margin: 0, fontWeight: '600' }}>{item.sub}</p>
             </div>
           </div>
         ))}
@@ -517,13 +517,14 @@ const Home = ({ onNavigate, onNavigateProduct, onSelectCategory, promotions, ini
 
       {/* ── 4. Flash Deals / Deal of the Day (Live Countdown Timer) ── */}
       {!cmsComponents && (
-      <section className="home-section-card" style={{ backgroundColor: '#ffffff', borderRadius: '24px', padding: '22px 20px', border: '1px solid #e2e8f0', margin: '0 12px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+      <section className="home-section-card" style={{ backgroundColor: '#ffffff', borderRadius: '26px', padding: '24px 22px', border: '1px solid rgba(15, 23, 42, 0.065)', margin: '0 12px', boxShadow: 'var(--shadow-bento)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h3 className="home-section-heading" style={{ fontFamily: "'Outfit', sans-serif", fontSize: '19px', fontWeight: '900', color: '#090d16', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-              <span>⚡</span> Deal of the Day
+            <h3 className="home-section-heading" style={{ fontFamily: "'Outfit', sans-serif", fontSize: '20px', fontWeight: '800', color: '#090d16', display: 'flex', alignItems: 'center', gap: '8px', margin: 0, letterSpacing: '-0.025em' }}>
+              <span style={{ width: '28px', height: '28px', borderRadius: '9px', background: '#eff6ff', color: '#2563eb', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Zap size={16} /></span>
+              Deal of the Day
             </h3>
-            <p style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#64748b', fontWeight: '600' }}>Limited lightning deals with extra discount coupons</p>
+            <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', color: '#64748b', fontWeight: '500' }}>Limited-time verified markdowns with instant dispatch</p>
           </div>
           <DealsCountdown targetDate={targetDate} />
         </div>
@@ -547,40 +548,41 @@ const Home = ({ onNavigate, onNavigateProduct, onSelectCategory, promotions, ini
 
       {/* ── 5. Curated Marketplace Highlights (Interactive Category Tabs) ── */}
       {!cmsComponents && (
-      <section className="home-section-card" style={{ backgroundColor: '#ffffff', borderRadius: '24px', padding: '22px 20px', border: '1px solid #e2e8f0', margin: '0 12px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+      <section className="home-section-card" style={{ backgroundColor: '#ffffff', borderRadius: '26px', padding: '24px 22px', border: '1px solid rgba(15, 23, 42, 0.065)', margin: '0 12px', boxShadow: 'var(--shadow-bento)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h3 className="home-section-heading" style={{ fontFamily: "'Outfit', sans-serif", fontSize: '19px', fontWeight: '900', color: '#090d16', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-              <span>🛍️</span> Curated For You
+            <h3 className="home-section-heading" style={{ fontFamily: "'Outfit', sans-serif", fontSize: '20px', fontWeight: '800', color: '#090d16', display: 'flex', alignItems: 'center', gap: '8px', margin: 0, letterSpacing: '-0.025em' }}>
+              <span style={{ width: '28px', height: '28px', borderRadius: '9px', background: '#f0fdf4', color: '#059669', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Sparkles size={16} /></span>
+              Curated For You
             </h3>
-            <p style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#64748b', fontWeight: '600' }}>
-              {activeCuratedTab === 'bestsellers' && "India's highest selling products with verified 5-star customer ratings"}
-              {activeCuratedTab === 'newarrivals' && "Freshly restocked premium styles and trending direct-to-consumer tech"}
+            <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', color: '#64748b', fontWeight: '500' }}>
+              {activeCuratedTab === 'bestsellers' && "India's highest selling products with verified customer ratings"}
+              {activeCuratedTab === 'newarrivals' && "Freshly restocked premium styles and direct-to-consumer tech"}
               {activeCuratedTab === 'toprated' && "Top rated buyer choices and customer favorites"}
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ display: 'flex', gap: '4px', background: '#f1f5f9', padding: '3px', borderRadius: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', gap: '4px', background: '#f1f5f9', padding: '4px', borderRadius: '999px' }}>
               {[
-                { id: 'bestsellers', label: '🔥 Best Sellers' },
-                { id: 'newarrivals', label: '✨ New Arrivals' },
-                { id: 'toprated', label: '⭐ Top Rated' }
+                { id: 'bestsellers', label: 'Best Sellers' },
+                { id: 'newarrivals', label: 'New Arrivals' },
+                { id: 'toprated', label: 'Top Rated' }
               ].map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveCuratedTab(tab.id)}
                   style={{
-                    padding: '6px 12px',
-                    borderRadius: '8px',
+                    padding: '6px 14px',
+                    borderRadius: '999px',
                     fontSize: '12px',
                     fontWeight: activeCuratedTab === tab.id ? '800' : '600',
                     background: activeCuratedTab === tab.id ? '#ffffff' : 'transparent',
-                    color: activeCuratedTab === tab.id ? '#0f172a' : '#64748b',
+                    color: activeCuratedTab === tab.id ? '#090d16' : '#64748b',
                     border: 'none',
                     cursor: 'pointer',
-                    boxShadow: activeCuratedTab === tab.id ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-                    transition: 'all 0.15s ease'
+                    boxShadow: activeCuratedTab === tab.id ? '0 2px 8px rgba(15, 23, 42, 0.08)' : 'none',
+                    transition: 'all 0.2s cubic-bezier(0.22, 1, 0.36, 1)'
                   }}
                 >
                   {tab.label}
@@ -611,45 +613,63 @@ const Home = ({ onNavigate, onNavigateProduct, onSelectCategory, promotions, ini
       )}
 
 
-      {/* ── 8. Featured Shopping Collections ── */}
-      <section className="home-section-card" style={{ backgroundColor: '#ffffff', borderRadius: '24px', padding: '22px 20px', border: '1px solid #e2e8f0', margin: '0 12px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+      {/* ── 8. Apple × Zepto Bento Shopping Collections ── */}
+      <section className="home-section-card" style={{ backgroundColor: '#ffffff', borderRadius: '26px', padding: '24px 22px', border: '1px solid rgba(15, 23, 42, 0.065)', margin: '0 12px', boxShadow: 'var(--shadow-bento)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h3 className="home-section-heading" style={{ fontFamily: "'Outfit', sans-serif", fontSize: '19px', fontWeight: '900', color: '#090d16', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-              <span>🛍️</span> Popular Shopping Collections
+            <h3 className="home-section-heading" style={{ fontFamily: "'Outfit', sans-serif", fontSize: '20px', fontWeight: '800', color: '#090d16', display: 'flex', alignItems: 'center', gap: '8px', margin: 0, letterSpacing: '-0.025em' }}>
+              <span style={{ width: '28px', height: '28px', borderRadius: '9px', background: '#eff6ff', color: '#2563eb', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><LayoutGrid size={16} /></span>
+              Shop By Department
             </h3>
-            <p style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#64748b', fontWeight: '600' }}>Curated lifestyle, electronics &amp; everyday fashion</p>
+            <p style={{ margin: '4px 0 0 0', fontSize: '12.5px', color: '#64748b', fontWeight: '500' }}>Precision-curated tech, home &amp; everyday lifestyle</p>
           </div>
-          <span style={{ fontSize: '11px', color: '#059669', fontWeight: '800', background: '#ecfdf5', padding: '4px 10px', borderRadius: '20px', border: '1px solid #a7f3d0' }}>
-            ✓ Verified Store
+          <span style={{ fontSize: '11px', color: '#047857', fontWeight: '800', background: '#ecfdf5', padding: '5px 12px', borderRadius: '999px', border: '1px solid #a7f3d0' }}>
+            ✓ Verified Storefront
           </span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: '12px' }}>
           {[
-            { name: "AUDIO & SOUND", desc: "Bluetooth Speakers & ANC", icon: "🔊", query: "electronics" },
-            { name: "SMART GADGETS", desc: "Wearables & Accessories", icon: "⌚", query: "electronics" },
-            { name: "HOME LIVING", desc: "Decor & Lighting", icon: "🏠", query: "home" },
-            { name: "CASUAL FASHION", desc: "Everyday Wear & Essentials", icon: "👕", query: "fashion" },
-            { name: "KITCHEN & CARE", desc: "Appliances & Tools", icon: "🍳", query: "appliances" },
-            { name: "TRENDING DEALS", desc: "Best Offers & Savings", icon: "⚡", query: "all" }
+            { name: "Audio & Sound", desc: "ANC Buds & Speakers", icon: <Headphones size={20} color="#2563eb" />, tint: "#eff6ff", query: "electronics" },
+            { name: "Smart Gadgets", desc: "Wearables & 5G Tech", icon: <Smartphone size={20} color="#059669" />, tint: "#ecfdf5", query: "mobiles" },
+            { name: "Home Living", desc: "Modern Decor & Care", icon: <HomeIcon size={20} color="#d97706" />, tint: "#fffbeb", query: "home" },
+            { name: "Everyday Fashion", desc: "Apparel & Footwear", icon: <Shirt size={20} color="#db2777" />, tint: "#fdf2f8", query: "fashion" },
+            { name: "Beauty & Care", desc: "Grooming & Wellness", icon: <Sparkles size={20} color="#7c3aed" />, tint: "#f5f3ff", query: "beauty" },
+            { name: "Lightning Offers", desc: "Highest Markdowns", icon: <Zap size={20} color="#ea580c" />, tint: "#fff7ed", query: "all" }
           ].map((catItem, bIdx) => (
             <div 
               key={bIdx}
               onClick={() => onNavigate(catItem.query === 'all' ? 'catalog' : 'catalog?category=' + encodeURIComponent(catItem.query))}
               style={{
-                background: 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
-                border: '1px solid #e2e8f0',
-                borderRadius: '16px',
-                padding: '16px 12px',
-                color: '#0f172a',
+                background: '#f8fafc',
+                border: '1px solid rgba(15, 23, 42, 0.06)',
+                borderRadius: '20px',
+                padding: '18px 16px',
+                color: '#090d16',
                 cursor: 'pointer',
-                transition: 'all 0.2s',
-                textAlign: 'center'
+                transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: '10px'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = '#ffffff';
+                e.currentTarget.style.transform = 'translateY(-3px)';
+                e.currentTarget.style.boxShadow = '0 12px 28px -6px rgba(15, 23, 42, 0.08)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = '#f8fafc';
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = 'none';
               }}
             >
-              <div style={{ fontSize: '26px', marginBottom: '6px' }}>{catItem.icon}</div>
-              <h4 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '14px', fontWeight: '900', margin: '0 0 2px 0', color: '#0f172a' }}>{catItem.name}</h4>
-              <p style={{ fontSize: '11px', color: '#64748b', margin: 0, fontWeight: '600' }}>{catItem.desc}</p>
+              <div style={{ width: '42px', height: '42px', borderRadius: '13px', background: catItem.tint, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {catItem.icon}
+              </div>
+              <div>
+                <h4 style={{ fontFamily: "'Outfit', sans-serif", fontSize: '14.5px', fontWeight: '800', margin: '0 0 2px 0', color: '#090d16', letterSpacing: '-0.02em' }}>{catItem.name}</h4>
+                <p style={{ fontSize: '11.5px', color: '#64748b', margin: 0, fontWeight: '500' }}>{catItem.desc}</p>
+              </div>
             </div>
           ))}
         </div>

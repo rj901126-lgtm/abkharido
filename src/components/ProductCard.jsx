@@ -148,8 +148,10 @@ const ProductCard = ({ product, onNavigateProduct }) => {
         style={{
           ...styles.card,
           transform: isHovered ? 'translateY(-4px)' : 'translateY(0)',
-          boxShadow: isHovered ? '0 14px 28px -4px rgba(15, 23, 42, 0.1), 0 4px 8px -2px rgba(15, 23, 42, 0.04)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
-          borderColor: isHovered ? '#cbd5e1' : '#e5e7eb',
+          boxShadow: isHovered
+            ? '0 18px 36px -8px rgba(15, 23, 42, 0.11), 0 4px 12px -2px rgba(37, 99, 235, 0.06)'
+            : '0 2px 8px -2px rgba(15, 23, 42, 0.04)',
+          borderColor: isHovered ? 'rgba(37, 99, 235, 0.25)' : 'rgba(15, 23, 42, 0.07)',
           WebkitTouchCallout: 'none',
           userSelect: 'none'
         }} 
@@ -264,7 +266,7 @@ const ProductCard = ({ product, onNavigateProduct }) => {
               {Number(product.rating) > 0 && (
                 <span style={styles.ratingTag}>
                   <span style={{ fontSize: '11px', fontWeight: '800' }}>{product.rating}</span>
-                  <Star size={10} fill="#ffffff" color="#ffffff" />
+                  <Star size={10} fill="#059669" color="#059669" />
                 </span>
               )}
               {(() => {
@@ -426,8 +428,8 @@ const ProductCard = ({ product, onNavigateProduct }) => {
                 ...styles.addBtn,
                 background: isJustAdded 
                   ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)' 
-                  : 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-                borderColor: isJustAdded ? '#059669' : '#0f172a'
+                  : (isHovered ? 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)' : '#090d16'),
+                boxShadow: isHovered && !isJustAdded ? '0 6px 16px -2px rgba(37, 99, 235, 0.35)' : '0 2px 6px rgba(15, 23, 42, 0.1)'
               }}
               onClick={handleAddToCart}
             >
@@ -439,7 +441,7 @@ const ProductCard = ({ product, onNavigateProduct }) => {
               ) : (
                 <>
                   <ShoppingCart size={13} color="#ffffff" />
-                  <span>Add to Cart</span>
+                  <span>Add to Bag</span>
                 </>
               )}
             </button>
@@ -464,83 +466,86 @@ const ProductCard = ({ product, onNavigateProduct }) => {
 const styles = {
   card: {
     backgroundColor: '#ffffff',
-    borderRadius: '12px',
-    border: '1px solid #e5e7eb',
+    borderRadius: '18px',
+    border: '1px solid rgba(15, 23, 42, 0.07)',
     overflow: 'hidden',
     cursor: 'pointer',
     display: 'flex',
     flexDirection: 'column',
     position: 'relative',
     height: '100%',
-    transition: 'all 0.25s ease',
+    padding: '6px',
+    transition: 'all 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
     boxSizing: 'border-box'
   },
   imageWrapper: {
     width: '100%',
     aspectRatio: '1 / 1',
-    padding: '8px',
+    padding: '12px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    background: '#ffffff',
-    borderBottom: '1px solid #f1f5f9',
+    background: 'radial-gradient(circle at 50% 45%, #ffffff 0%, #f8fafc 100%)',
+    borderRadius: '13px',
+    border: '1px solid rgba(15, 23, 42, 0.04)',
     position: 'relative',
     overflow: 'hidden',
     boxSizing: 'border-box',
   },
   badgeBestseller: {
-    background: 'linear-gradient(135deg, #090d16 0%, #1e293b 100%)', 
+    background: '#090d16', 
     color: '#fde047', 
     fontSize: '9px', 
-    fontWeight: '900', 
-    padding: '2px 6px', 
-    borderRadius: '4px', 
+    fontWeight: '800', 
+    padding: '3px 8px', 
+    borderRadius: '999px', 
     letterSpacing: '0.4px',
-    border: '1px solid #334155',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+    boxShadow: '0 2px 8px rgba(9, 13, 22, 0.18)',
     display: 'inline-block'
   },
   badgeTrending: {
-    background: 'linear-gradient(135deg, #1e40af 0%, #2563eb 100%)', 
+    background: '#2563eb', 
     color: 'white', 
     fontSize: '9px', 
-    fontWeight: '900', 
-    padding: '2px 6px', 
-    borderRadius: '4px', 
+    fontWeight: '800', 
+    padding: '3px 8px', 
+    borderRadius: '999px', 
     letterSpacing: '0.4px',
-    boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)',
+    boxShadow: '0 2px 8px rgba(37, 99, 235, 0.25)',
     display: 'inline-block'
   },
   badgeDeal: {
-    background: 'linear-gradient(135deg, #e11d48 0%, #f43f5e 100%)', 
+    background: '#e11d48', 
     color: 'white', 
     fontSize: '9px', 
-    fontWeight: '900', 
-    padding: '2px 6px', 
-    borderRadius: '4px', 
+    fontWeight: '800', 
+    padding: '3px 8px', 
+    borderRadius: '999px', 
     letterSpacing: '0.4px',
-    boxShadow: '0 2px 6px rgba(244, 63, 94, 0.25)',
+    boxShadow: '0 2px 8px rgba(225, 29, 72, 0.22)',
     display: 'inline-block'
   },
   wishlistBtn: {
     position: 'absolute',
     top: '8px',
     right: '8px',
-    width: '30px',
-    height: '30px',
+    width: '32px',
+    height: '32px',
     borderRadius: '50%',
-    backgroundColor: '#ffffff',
-    border: '1px solid #e2e8f0',
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
+    backdropFilter: 'blur(10px)',
+    WebkitBackdropFilter: 'blur(10px)',
+    border: '1px solid rgba(15, 23, 42, 0.07)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     cursor: 'pointer',
     zIndex: 3,
-    boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
-    transition: 'transform 0.15s ease'
+    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.07)',
+    transition: 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)'
   },
   info: {
-    padding: '8px 8px 10px',
+    padding: '8px 6px 6px',
     display: 'flex',
     flexDirection: 'column',
     flex: 1,
@@ -549,26 +554,27 @@ const styles = {
   },
   name: {
     fontFamily: "'Outfit', sans-serif",
-    fontSize: '12.5px',
+    fontSize: '13px',
     fontWeight: '700',
-    color: '#0f172a',
-    lineHeight: '1.25',
-    minHeight: '32px',
-    maxHeight: '32px',
+    color: '#090d16',
+    lineHeight: '1.3',
+    minHeight: '34px',
+    maxHeight: '34px',
     overflow: 'hidden',
     display: '-webkit-box',
     WebkitLineClamp: 2,
     WebkitBoxOrient: 'vertical',
-    letterSpacing: '-0.1px',
+    letterSpacing: '-0.015em',
     margin: '2px 0 0 0'
   },
   ratingTag: {
-    backgroundColor: '#059669',
-    color: 'white',
+    backgroundColor: '#ecfdf5',
+    color: '#047857',
+    border: '1px solid #a7f3d0',
     fontSize: '10.5px',
     fontWeight: '800',
     padding: '2px 6px',
-    borderRadius: '4px',
+    borderRadius: '6px',
     display: 'inline-flex',
     alignItems: 'center',
     gap: '3px'
@@ -580,37 +586,36 @@ const styles = {
   },
   price: {
     fontFamily: "'Outfit', sans-serif",
-    fontSize: '15px',
+    fontSize: '16px',
     fontWeight: '900',
-    color: '#0f172a',
-    letterSpacing: '-0.3px',
+    color: '#090d16',
+    letterSpacing: '-0.03em',
     lineHeight: 1.1
   },
   originalPrice: {
-    fontSize: '11px',
+    fontSize: '11.5px',
     textDecoration: 'line-through',
     color: '#94a3b8',
     fontWeight: '600'
   },
   addBtn: {
-    marginTop: '6px',
+    marginTop: '8px',
     width: '100%',
-    padding: '6px 10px',
-    height: '32px',
-    borderRadius: '6px',
+    padding: '0 12px',
+    height: '36px',
+    borderRadius: '10px',
     border: 'none',
     color: '#ffffff',
     fontFamily: "'Outfit', sans-serif",
-    fontSize: '12px',
+    fontSize: '12.5px',
     fontWeight: '800',
-    letterSpacing: '0.3px',
+    letterSpacing: '0.01em',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '5px',
+    gap: '6px',
     cursor: 'pointer',
-    transition: 'all 0.2s ease',
-    boxShadow: '0 2px 6px rgba(15, 23, 42, 0.12)'
+    transition: 'all 0.22s cubic-bezier(0.22, 1, 0.36, 1)'
   }
 };
 

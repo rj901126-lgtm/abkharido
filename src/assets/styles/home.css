@@ -85,21 +85,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 13px 0 5px;
-  border-radius: 99px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.065);
   cursor: pointer;
   outline: none;
-  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
 }
 .home-category-pill-btn:hover {
-  transform: translateY(-1px);
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+  transform: translateY(-1.5px);
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.28);
+  box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.14);
 }
 .home-category-pill-btn:active {
   transform: scale(0.95);
@@ -240,15 +241,15 @@
   transform: scale(0.95);
 }
 
-/* Hero Carousel */
+/* Hero Carousel — Apple Studio Bento Stage */
 .hero-carousel {
   position: relative;
-  height: 320px;
-  background: linear-gradient(135deg, #090d16 0%, #1e1b4b 50%, #312e81 100%);
+  height: 332px;
+  background: linear-gradient(135deg, #070b14 0%, #0f172a 55%, #172554 100%);
   overflow: hidden;
-  border-radius: 20px;
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-  margin-bottom: 16px;
+  border-radius: 28px;
+  box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+  margin-bottom: 12px;
 }
 
 
@@ -401,9 +402,11 @@
 }
 
 .signature-hero-slide {
-  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%) !important;
+  background:
+    radial-gradient(circle at 80% 50%, rgba(59, 130, 246, 0.26) 0%, transparent 52%),
+    linear-gradient(135deg, #070b14 0%, #0f172a 54%, #1e3a8a 100%) !important;
   border: none !important;
-  padding: 0 36px !important;
+  padding: 0 42px !important;
   cursor: pointer;
   display: flex !important;
   align-items: center !important;
@@ -416,14 +419,14 @@
 .signature-hero-slide::before {
   content: '';
   position: absolute;
-  right: 15%;
+  right: 14%;
   top: 50%;
   transform: translateY(-50%);
-  width: 200px;
-  height: 200px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.55) 0%, transparent 70%);
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.45) 0%, transparent 70%);
   border-radius: 50%;
-  animation: sig-glow-pulse 3s ease-in-out infinite;
+  animation: sig-glow-pulse 3.5s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -593,30 +596,27 @@
 }
 
 .sig-studio-card {
-  background: rgba(255,255,255,0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 24px;
-  padding: 12px 16px;
-  border: 1px solid rgba(255,255,255,0.15);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 16px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 1);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  animation: sig-float 4s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  animation: sig-float 4.5s ease-in-out infinite;
 }
 .signature-hero-slide:hover .sig-studio-card {
   animation-play-state: paused;
-  transform: translateY(-4px) scale(1.04);
-  box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  transform: translateY(-4px) scale(1.035);
+  box-shadow: 0 24px 54px -8px rgba(37, 99, 235, 0.38);
 }
 
 .signature-hero-img {
-  width: 250px;
-  height: 195px;
+  width: 245px;
+  height: 190px;
   object-fit: contain;
-  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5));
 }
 
 .carousel-nav-btn {

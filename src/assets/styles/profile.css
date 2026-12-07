@@ -10,14 +10,14 @@
   box-sizing: border-box;
 }
 
-/* ── Signature Luxury Dashboard Header ── */
+/* ── Apple-Clean Luxury Dashboard Header ── */
 .profile-dashboard-header {
-  background: linear-gradient(135deg, #090d16 0%, #1e3a8a 60%, #2563eb 100%);
-  padding: 24px 20px;
+  background: linear-gradient(135deg, #070b14 0%, #0f172a 55%, #1e3a8a 100%);
+  padding: 26px 22px;
   position: relative;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0 0 24px 24px;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.22);
 }
 
 .profile-header-user {
@@ -50,11 +50,11 @@
 }
 
 .profile-header-name {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
-  color: #0f172a;
+  color: #ffffff;
   margin: 0;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.025em;
 }
 
 /* ── Quick Actions Grid ── */
@@ -69,21 +69,21 @@
 
 .quick-action-card {
   background: #ffffff;
-  padding: 14px 12px;
-  border-radius: 14px;
+  padding: 16px 14px;
+  border-radius: 18px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-  border: 1px solid #e2e8f0;
-  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(15, 23, 42, 0.065);
+  transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .quick-action-card:hover {
-  border-color: #cbd5e1;
+  border-color: rgba(37, 99, 235, 0.25);
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+  box-shadow: var(--shadow-md);
 }
 
 .quick-action-card:active {
@@ -106,13 +106,13 @@
 /* ── Profile Form Card ── */
 .profile-form-card {
   background: #ffffff;
-  padding: 20px 18px;
-  border-radius: 18px;
+  padding: 24px 22px;
+  border-radius: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow-bento);
+  border: 1px solid rgba(15, 23, 42, 0.065);
   margin-top: 16px;
 }
 
@@ -187,11 +187,11 @@
 /* ── Menu List ── */
 .profile-menu-list {
   background: #ffffff;
-  border-radius: 18px;
+  border-radius: 24px;
   overflow: hidden;
   margin-top: 16px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow-bento);
+  border: 1px solid rgba(15, 23, 42, 0.065);
 }
 
 .profile-menu-item {
