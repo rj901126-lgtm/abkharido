@@ -7,11 +7,20 @@ if (!cached) {
 
 async function getInMemoryUri() {
   if (global.__MONGO_URI__) return global.__MONGO_URI__;
-  const { MongoMemoryServer } = await import('mongodb-memory-server');
-  const mongoServer = await MongoMemoryServer.create();
-  global.__MONGO_URI__ = mongoServer.getUri();
-  console.log(`[Enterprise Config] Using in-memory MongoDB fallback: ${global.__MONGO_URI__}`);
-  return global.__MONGO_URI__;
+  if (!global.__MONGO_URI_PROMISE__) {
+    global.__MONGO_URI_PROMISE__ = (async () => {
+      const { MongoMemoryServer } = await import('mongodb-memory-server');
+      const mongoServer = await MongoMemoryServer.create();
+      const uri = mongoServer.getUri();
+      global.__MONGO_URI__ = uri;
+      console.log(`[Enterprise Config] Using shared in-memory MongoDB fallback: ${uri}`);
+      return uri;
+    })().catch((err) => {
+      global.__MONGO_URI_PROMISE__ = null;
+      throw err;
+    });
+  }
+  return global.__MONGO_URI_PROMISE__;
 }
 
 /**
@@ -39,6 +48,12 @@ async function connectDB() {
     };
 
     const tryConnect = async (targetUri) => {
+      if (mongoose.connection.readyState === 1) {
+        return mongoose;
+      }
+      if (mongoose.connection.readyState === 2 && mongoose.connection._connectionString === targetUri) {
+        return mongoose.connection.asPromise();
+      }
       return mongoose.connect(targetUri, connectionOptions);
     };
 

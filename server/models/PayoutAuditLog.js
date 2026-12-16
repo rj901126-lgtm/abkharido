@@ -4,7 +4,7 @@ const payoutAuditLogSchema = new mongoose.Schema({
   action: { 
     type: String, 
     required: true,
-    enum: ['REQUESTED', 'APPROVED', 'TRANSFERRED', 'REJECTED', 'FAILED']
+    enum: ['REQUESTED', 'PROCESSING', 'APPROVED', 'TRANSFERRED', 'ADMIN_ESCROW_RELEASED', 'BATCH_ESCROW_RELEASED', 'REJECTED', 'FAILED']
   },
   userId: { 
     type: mongoose.Schema.Types.ObjectId,
@@ -22,7 +22,7 @@ const payoutAuditLogSchema = new mongoose.Schema({
   performedBy: { 
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true 
+    required: false 
   },
   ipAddress: { type: String },
   details: { type: mongoose.Schema.Types.Mixed } // e.g., UTR Number, rejection reason

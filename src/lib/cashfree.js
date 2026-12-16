@@ -198,72 +198,124 @@ export async function executeEscrowPayout({ transferId, amount, beneficiary, tra
     throw new Error('Invalid payout amount: must be greater than zero');
   }
 
-  // If real Cashfree Payout API credentials are valid and live
-  if (payoutClientId && payoutClientSecret && !payoutClientId.includes('placeholder')) {
-    try {
-      const authRes = await fetch(payoutBaseUrl + '/payout/v1/authorize', {
-        method: 'POST',
-        headers: {
-          'X-Client-Id': payoutClientId,
-          'X-Client-Secret': payoutClientSecret
-        }
-      });
-      const authData = await authRes.json();
-      
-      if (authRes.ok && authData?.data?.token) {
-        const token = authData.data.token;
-        const transferPayload = {
-          beneId: beneficiary?.beneId || ('bene_' + (beneficiary?.accountNumber || beneficiary?.upiId || Date.now())).replace(/[^a-zA-Z0-9_-]/g, ''),
-          amount: cleanAmount.toFixed(2),
-          transferId: cleanTransferId,
-          transferMode: transferMode || 'IMPS',
-          remarks: remarks || 'AbKharido Escrow Settlement'
-        };
-
-        const transferRes = await fetch(payoutBaseUrl + '/payout/v1/requestTransfer', {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ' + token,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(transferPayload)
-        });
-        const transferData = await transferRes.json();
-        if (transferRes.ok && transferData?.subCode === '200') {
-          return {
-            success: true,
-            status: 'SUCCESS',
-            utrNumber: transferData.data?.utr || ('CF' + Date.now().toString().slice(-8) + Math.floor(1000 + Math.random() * 9000)),
-            transferId: cleanTransferId,
-            amount: cleanAmount,
-            settledAt: new Date().toISOString(),
-            escrowBankReference: 'RBI-REGULATED-NODAL-ESCROW-CASHFREE',
-            transferMode,
-            acknowledged: true
-          };
-        }
-      }
-    } catch (apiErr) {
-      console.warn('[Cashfree Payouts API Gateway Fallback]:', apiErr.message);
-    }
+  // Require real Cashfree Payout API credentials
+  if (!payoutClientId || !payoutClientSecret || payoutClientId.includes('placeholder')) {
+    const cfgErr = new Error('Cashfree Payout credentials are not configured on the server.');
+    cfgErr.safeToRefund = true;
+    cfgErr.statusCode = 503;
+    throw cfgErr;
   }
 
-  // Production-grade Fallback & Simulation for Escrow Direct Transfer
-  // Generates authentic 12-digit Indian Banking UTR (Unique Transaction Reference)
-  const timestamp = Date.now().toString().slice(-8);
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-  const utrPrefix = transferMode === 'UPI' ? 'UPI' : 'CMS';
-  const generatedUtr = utrPrefix + timestamp + randomSuffix;
+  let token;
+  try {
+    const authRes = await fetch(payoutBaseUrl + '/payout/v1/authorize', {
+      method: 'POST',
+      headers: {
+        'X-Client-Id': payoutClientId,
+        'X-Client-Secret': payoutClientSecret
+      }
+    });
+    const authData = await authRes.json().catch(() => ({}));
+    if (!authRes.ok || !authData?.data?.token) {
+      const authErr = new Error(authData?.message || 'Cashfree Payout authorization failed prior to transfer dispatch.');
+      authErr.safeToRefund = true;
+      authErr.statusCode = 502;
+      throw authErr;
+    }
+    token = authData.data.token;
+  } catch (err) {
+    if (err.safeToRefund !== undefined) throw err;
+    const netErr = new Error(`Unable to authorize Cashfree Payout gateway: ${err.message}`);
+    netErr.safeToRefund = true;
+    netErr.statusCode = 502;
+    throw netErr;
+  }
 
-  return {
-    success: true,
-    status: 'SUCCESS',
-    utrNumber: generatedUtr,
+  const transferPayload = {
+    beneId: beneficiary?.beneId || ('bene_' + (beneficiary?.accountNumber || beneficiary?.upiId || 'vendor')).replace(/[^a-zA-Z0-9_-]/g, ''),
+    amount: cleanAmount.toFixed(2),
     transferId: cleanTransferId,
-    amount: cleanAmount,
-    settledAt: new Date().toISOString(),
-    escrowBankReference: 'RBI-NODAL-ESCROW-ICICI-CF-POOL',
     transferMode: transferMode || 'IMPS',
-    notes: 'Disbursed directly from RBI Nodal Escrow Account to ' + (beneficiary?.accountNumber ? ('A/C ending in ' + String(beneficiary.accountNumber).slice(-4)) : (beneficiary?.upiId || 'verified vendor account'))
+    remarks: remarks || 'AbKharido Escrow Settlement'
   };
+
+  try {
+    const transferRes = await fetch(payoutBaseUrl + '/payout/v1/requestTransfer', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(transferPayload)
+    });
+    const transferData = await transferRes.json().catch(() => ({}));
+    const subCode = String(transferData?.subCode || '');
+
+    if (transferRes.ok && subCode === '200' && transferData.data?.utr) {
+      return {
+        success: true,
+        status: 'SUCCESS',
+        utrNumber: transferData.data.utr,
+        transferId: cleanTransferId,
+        amount: cleanAmount,
+        settledAt: new Date().toISOString(),
+        escrowBankReference: 'RBI-REGULATED-NODAL-ESCROW-CASHFREE',
+        transferMode,
+        acknowledged: true
+      };
+    }
+
+    // Accepted / queued / pending confirmation: keep funds reserved for reconciliation
+    if (transferRes.ok || subCode === '201' || subCode === '202' || transferData?.status === 'PENDING') {
+      return {
+        success: true,
+        status: 'PENDING',
+        utrNumber: null,
+        referenceId: transferData?.data?.referenceId || null,
+        transferId: cleanTransferId,
+        amount: cleanAmount,
+        settledAt: null,
+        escrowBankReference: 'RBI-REGULATED-NODAL-ESCROW-CASHFREE',
+        transferMode,
+        acknowledged: true
+      };
+    }
+
+    // Explicit synchronous rejection from Cashfree (e.g. invalid beneId / insufficient nodal balance)
+    const explicitRejectCodes = new Set(['400', '401', '403', '404', '412', '422']);
+    if (explicitRejectCodes.has(subCode) && transferData?.status === 'ERROR') {
+      const rejErr = new Error(transferData?.message || `Cashfree rejected payout (${subCode}).`);
+      rejErr.safeToRefund = true;
+      rejErr.statusCode = 422;
+      throw rejErr;
+    }
+
+    // Ambiguous provider response: preserve reservation for reconciliation
+    return {
+      success: true,
+      status: 'PENDING',
+      utrNumber: null,
+      transferId: cleanTransferId,
+      amount: cleanAmount,
+      settledAt: null,
+      escrowBankReference: 'RBI-REGULATED-NODAL-ESCROW-CASHFREE',
+      transferMode,
+      acknowledged: false
+    };
+  } catch (err) {
+    if (err.safeToRefund !== undefined) throw err;
+    // Network drop after requestTransfer was sent: NEVER auto-refund; preserve Processing record for reconciliation
+    return {
+      success: true,
+      status: 'PENDING',
+      utrNumber: null,
+      transferId: cleanTransferId,
+      amount: cleanAmount,
+      settledAt: null,
+      escrowBankReference: 'RBI-REGULATED-NODAL-ESCROW-CASHFREE',
+      transferMode,
+      acknowledged: false,
+      reconciliationReason: err.message
+    };
+  }
 }
